@@ -1,0 +1,75 @@
+Ingresamos librerias para la lectura y limpieza de datos: Numpy Pandas LabelEncode ect…
+import pandas as pd # Para manejar datos en tablas (Excel, CSV, etc.)
+import numpy as np # Para hacer cálculos con números y arreglos
+from sklearn.preprocessing import LabelEncoder, StandardScaler
+# LabelEncoder: convierte texto en números (ejemplo: "M" -> 0, "F" -> 1)
+# StandardScaler: normaliza los datos (los pone en una misma escala)
+from sklearn.impute import SimpleImputer
+# Para rellenar valores faltantes (ejemplo: poner la media o el valor más común)
+
+Gráficas
+from sklearn.tree import DecisionTreeClassifier
+from sklearn.linear_model import LinearRegression
+from sklearn.cluster import KMeans
+from sklearn.model_selection import train_test_split
+from sklearn.metrics import accuracy_score, mean_squared_error
+
+Librerias para graficar
+import matplotlib.pyplot as plt
+from sklearn import tree
+
+Lectura del archivo desde drive
+from google.colab import drive
+drive.mount('/content/drive')
+
+# Ruta al archivo dentro de tu Drive
+file_path = '/content/drive/MyDrive/deep/datos_machine_learning_grande.xlsx'
+import pandas as pd
+df = pd.read_excel(file_path)
+
+print(df.head(10))
+
+1.Reemplazar valores no numericos como '?' por NaN
+df.replace("?", np.nan, inplace = True)
+
+2.Convertir columnas numéricas a tipo float
+for col in ["Edad", "Ingresos", "Satisfaccion", "Compras_Mensuales"]:
+  df[col] = pd.to_numeric(df[col], errors='coerce')
+print(df.head(10))
+
+3. Completar valores faltantes
+imputer_num = SimpleImputer(strategy="mean")
+df[["Edad", "Ingresos", "Satisfaccion", "Compras_Mensuales"]] = imputer_num.fit_transform(df[["Edad", "Ingresos", "Satisfaccion", "Compras_Mensuales"]])
+
+imputer_cat = SimpleImputer(strategy="most_frequent")
+df[["Genero", "Nivel_Educativo"]] = imputer_cat.fit_transform(df[["Genero", "Nivel_Educativo"]])
+
+print(df.head(10))
+
+4.Codificar variables categoricas en numéricas
+enconder = LabelEncoder()
+df["Genero"] = enconder.fit_transform(df["Genero"])
+df["Nivel_Educativo"] = enconder.fit_transform(df["Nivel_Educativo"])
+
+print(df.head(9))
+
+5.Escalar variables numéricas: El StandardScaler transforma los datos numéricos a una escala con media = 0 y desviación estándar = 1
+scaler = StandardScaler()
+df[["Edad", "Ingresos", "Satisfaccion", "Compras_Mensuales"]] = scaler.fit_transform(df[["Edad", "Ingresos", "Satisfaccion", "Compras_Mensuales"]])
+
+
+print("\nDatos procesados listos para ML:\n", df.head(5))
+
+6.Guardar los datos listos para usar
+processed_path = "datos_procesados.xlsx"
+df.to_excel(processed_path, index=False)
+print(f"Archivo guardado en {processed_path}")
+
+7.Guardar archivo
+#from google.colab import files
+#files.download("datos_procesados.xlsx")
+
+Machine Learning ********Separar variables predictoras y target de ejemplo
+X = df.drop("Genero", axis=1)
+y_class = df["Genero"] # Para clasificación
+y_reg = df["Ingresos"] # Para regresión
